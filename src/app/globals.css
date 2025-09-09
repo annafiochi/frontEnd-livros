@@ -1,26 +1,49 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --primary-purple: #8902f7;
+  --off-white: #ffffff;
+  --light-gray: #e8e6e3;
+  --text-dark: #2d2d2d;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+* {
+  box-sizing: border-box;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: var(--off-white);
+  color: var(--text-dark);
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Scrollbar personalizada */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* Line clamp para truncar texto */
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Gradientes para as capas dos livros */
+.book-gradient-1 { background: linear-gradient(135deg, #ff6b6b, #feca57); }
+.book-gradient-2 { background: linear-gradient(135deg, #8902f7, #a855f7); }
+.book-gradient-3 { background: linear-gradient(135deg, #00d2d3, #54a0ff); }
+.book-gradient-4 { background: linear-gradient(135deg, #ff9ff3, #f368e0); }
+.book-gradient-5 { background: linear-gradient(135deg, #ffa726, #ff7043); }
+.book-gradient-6 { background: linear-gradient(135deg, #42a5f5, #1e88e5); }
+
+
+
