@@ -1,7 +1,7 @@
 'use client';
 
 import BookCard from './BookCard';
-import { RightOutlined } from '@ant-design/icons';
+import { RightOutlined, LeftOutlined } from '@ant-design/icons';
 import { useRef } from 'react';
 
 const BookSection = ({ title, books, showMore = false }) => {
@@ -10,7 +10,16 @@ const BookSection = ({ title, books, showMore = false }) => {
     const scrollRight = () => {
         if (scrollRef.current) {
             scrollRef.current.scrollBy({
-                left: 300,
+                left: 400,
+                behavior: 'smooth'
+            });
+        }
+    };
+
+    const scrollLeft = () => {
+        if (scrollRef.current) {
+            scrollRef.current.scrollBy({
+                left: -400,
                 behavior: 'smooth'
             });
         }
@@ -25,12 +34,20 @@ const BookSection = ({ title, books, showMore = false }) => {
                             {title}
                         </h2>
                         {showMore && (
-                            <button
-                                onClick={scrollRight}
-                                className="flex items-center justify-center w-8 h-8 bg-[var(--primary-purple)] text-white rounded-full hover:bg-[var(--primary-purple)]/90 transition-colors"
-                            >
-                                <RightOutlined className="text-sm" />
-                            </button>
+                            <div className="flex items-center gap-2">
+                                <button
+                                    onClick={scrollLeft}
+                                    className="flex items-center justify-center w-8 h-8 bg-[var(--primary-purple)] text-white rounded-full hover:bg-[var(--primary-purple)]/90 transition-colors"
+                                >
+                                    <LeftOutlined className="text-sm" />
+                                </button>
+                                <button
+                                    onClick={scrollRight}
+                                    className="flex items-center justify-center w-8 h-8 bg-[var(--primary-purple)] text-white rounded-full hover:bg-[var(--primary-purple)]/90 transition-colors"
+                                >
+                                    <RightOutlined className="text-sm" />
+                                </button>
+                            </div>
                         )}
                     </div>
                 )}
@@ -41,7 +58,8 @@ const BookSection = ({ title, books, showMore = false }) => {
                     <div className="flex gap-4 pb-2" style={{ width: 'max-content' }}>
                         {books.map((book, index) => (
                             <BookCard
-                                key={index}
+                                key={book.id || index}
+                                id={book.id}
                                 title={book.title}
                                 author={book.author}
                                 rating={book.rating}
