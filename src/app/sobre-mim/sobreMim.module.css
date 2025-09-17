@@ -1,0 +1,112 @@
+.container {
+  background-color: var(--off-white);
+  min-height: 100vh;
+  padding: 40px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.title {
+  color: var(--primary-purple);
+  font-size: 2.8rem;
+  font-weight: bold;
+  margin-bottom: 32px;
+  letter-spacing: 1px;
+}
+
+.profileBox {
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(137, 2, 247, 0.1);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 40px;
+  gap: 40px;
+  max-width: 800px;
+  width: 100%;
+  border: 1px solid var(--light-gray);
+}
+
+.imgBox {
+  flex-shrink: 0;
+}
+
+.profileImg {
+  border-radius: 12px;
+  border: 3px solid var(--primary-purple);
+  box-shadow: 0 4px 16px rgba(137, 2, 247, 0.15);
+  transition: transform 0.3s ease;
+}
+
+.profileImg:hover {
+  transform: scale(1.02);
+}
+
+.profileImgPlaceholder {
+  width: 220px;
+  height: 300px;
+  background: var(--light-gray);
+  border: 3px solid var(--primary-purple);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--text-dark);
+  font-weight: 600;
+}
+
+.profileImgPlaceholder small {
+  font-size: 0.8rem;
+  margin-top: 8px;
+  opacity: 0.7;
+}
+
+.textBox {
+  color: var(--text-dark);
+  flex: 1;
+}
+
+.name {
+  font-size: 2.4rem;
+  font-weight: 700;
+  margin-bottom: 16px;
+  color: var(--primary-purple);
+}
+
+.bio {
+  font-size: 1.2rem;
+  line-height: 1.7;
+  margin-bottom: 20px;
+  color: var(--text-dark);
+}
+
+.highlight {
+  color: var(--primary-purple);
+  font-weight: 600;
+}
+
+/* Responsivo */
+@media (max-width: 768px) {
+  .profileBox {
+    flex-direction: column;
+    text-align: center;
+    padding: 30px 20px;
+    gap: 24px;
+  }
+  
+  .title {
+    font-size: 2.2rem;
+  }
+  
+  .name {
+    font-size: 2rem;
+  }
+  
+  .bio {
+    font-size: 1.1rem;
+  }
+}

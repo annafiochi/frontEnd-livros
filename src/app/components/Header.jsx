@@ -1,6 +1,6 @@
 'use client';
 
-import { BellOutlined, MenuOutlined, UserOutlined } from '@ant-design/icons';
+import { MenuOutlined, UserOutlined, InfoCircleOutlined } from '@ant-design/icons';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 
@@ -33,8 +33,12 @@ export default function Header() {
           </span>
         </div>
         <div className="flex items-center gap-4">
-          <button className="w-10 h-10 bg-[var(--primary-purple)] hover:bg-[var(--primary-purple)]/90 text-white rounded-full flex items-center justify-center transition-colors">
-            <BellOutlined className="text-lg" />
+          <button 
+            onClick={() => router.push('/sobre-mim')}
+            className="w-10 h-10 bg-[var(--primary-purple)] hover:bg-[var(--primary-purple)]/90 text-white rounded-full flex items-center justify-center transition-colors"
+            title="Sobre Mim"
+          >
+            <InfoCircleOutlined className="text-lg" />
           </button>
           <button 
             onClick={() => router.push('/perfil')}
