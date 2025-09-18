@@ -5,172 +5,42 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeftOutlined, SearchOutlined, FilterOutlined, BookOutlined, StarFilled, HeartOutlined, RocketOutlined, CrownOutlined, SafetyCertificateOutlined, ThunderboltOutlined, FireOutlined, EyeOutlined, HistoryOutlined, ExperimentOutlined, BugOutlined, GiftOutlined } from '@ant-design/icons';
 import Header from '../components/Header';
 import BookCard from '../components/BookCard';
+import { useBooks } from '../../hooks/useBooks';
 
 export default function BooksListPage() {
   const router = useRouter();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedGenre, setSelectedGenre] = useState('all');
   const [sortBy, setSortBy] = useState('title');
+  
+  // Hook para buscar livros do backend
+  const { books: allBooks, loading, error, refetch } = useBooks();
 
-  // Todos os livros disponíveis
-  const allBooks = [
-    {
-      id: 1,
-      title: "Aliada Do Vilão",
-      volume: "(Vol 3) - Fantasia, Romance",
-      rating: "4.3",
-      cover: "https://m.media-amazon.com/images/I/81SKr7i3EHL._SY522_.jpg",
-      author: "Hannah Nicole Maehrer",
-      genres: ["Fantasia", "Romance"]
-    },
-    {
-      id: 2,
-      title: "Keeping",
-      volume: "(Vol 2) - Romance, Drama",
-      rating: "5.0",
-      cover: "https://m.media-amazon.com/images/I/81CXJbkiOhL._SY522_.jpg",
-      author: "Sarah Henning",
-      genres: ["Romance", "Drama"]
-    },
-    {
-      id: 3,
-      title: "A Hipótese do Amor",
-      volume: "Volume único - Romance, Ficção Científica",
-      rating: "4.0",
-      cover: "https://m.media-amazon.com/images/I/81LTEfXYgcL._SY522_.jpg",
-      author: "Ali Hazelwood",
-      genres: ["Romance", "Ficção Científica"]
-    },
-    {
-      id: 4,
-      title: "Melhor que nos Filmes",
-      volume: "(Vol 1) - Romance, Comédia",
-      rating: "4.8",
-      cover: "https://m.media-amazon.com/images/I/41pWbbQWPeL._SY445_SX342_.jpg",
-      author: "Lynn Painter",
-      genres: ["Romance", "Comédia"]
-    },
-    {
-      id: 5,
-      title: "Divinos Rivais",
-      volume: "(Vol 1) - Fantasia, Romance",
-      rating: "3.0",
-      cover: "https://m.media-amazon.com/images/I/810NKENMWoL._SY522_.jpg",
-      author: "Rebecca Ross",
-      genres: ["Fantasia", "Romance"]
-    },
-    {
-      id: 6,
-      title: "Os Crimes ABC",
-      volume: "Volume único - Mistério, Crime",
-      rating: "4.5",
-      cover: "https://m.media-amazon.com/images/I/41wOMwY6NRL._SY445_SX342_.jpg",
-      author: "Agatha Christie",
-      genres: ["Mistério", "Crime"]
-    },
-    {
-      id: 7,
-      title: "É Assim que Acaba",
-      volume: "(Vol 1) - Romance, Drama",
-      rating: "5.0",
-      cover: "https://m.media-amazon.com/images/I/91r5G8RxqfL._SY522_.jpg",
-      author: "Colleen Hoover",
-      genres: ["Romance", "Drama"]
-    },
-    {
-      id: 8,
-      title: "Mentirosos",
-      volume: "(Vol 1) - Mistério, Thriller",
-      rating: "4.7",
-      cover: "https://m.media-amazon.com/images/I/71bJYZfcrKL._SY522_.jpg",
-      author: "E. Lockhart",
-      genres: ["Mistério", "Thriller"]
-    },
-    {
-      id: 9,
-      title: "A empregada",
-      volume: "Volume único - Thriller, Suspense",
-      rating: "4.7",
-      cover: "https://m.media-amazon.com/images/I/41ziC4vXKBL._SY445_SX342_.jpg",
-      author: "Freida McFadden",
-      genres: ["Thriller", "Suspense"]
-    },
-    {
-      id: 10,
-      title: "Táticas do Amor",
-      volume: "Volume único - Romance, Contemporâneo",
-      rating: "4.9",
-      cover: "https://m.media-amazon.com/images/I/51DCDy0meIL._SY522_.jpg",
-      author: "Samantha Young",
-      genres: ["Romance", "Contemporâneo"]
-    },
-    {
-      id: 11,
-      title: "Powerless",
-      volume: "(Vol 1) - Fantasia, Romance",
-      rating: "5.0",
-      cover: "https://m.media-amazon.com/images/I/91Zc11LYzcL._SY522_.jpg",
-      author: "Lauren Roberts",
-      genres: ["Fantasia", "Romance"]
-    },
-    {
-      id: 12,
-      title: "Verity",
-      volume: "Volume único - Thriller, Suspense",
-      rating: "4.4",
-      cover: "https://m.media-amazon.com/images/I/91SDZ2eUj+L._SY522_.jpg",
-      author: "Colleen Hoover",
-      genres: ["Thriller", "Suspense"]
-    },
-    {
-      id: 13,
-      title: "A Biblioteca Da Meia Noite",
-      volume: "Volume único - Ficção, Filosofia",
-      rating: "2.7",
-      cover: "https://m.media-amazon.com/images/I/81iqH8dpjuL._SL1500_.jpg",
-      author: "Matt Haig",
-      genres: ["Ficção", "Filosofia"]
-    },
-    {
-      id: 14,
-      title: "Caçador Sem Coração",
-      volume: "(Vol 1) - Fantasia, Dark Romance",
-      rating: "4.6",
-      cover: "https://m.media-amazon.com/images/I/819kt0LhQmL._SY522_.jpg",
-      author: "Raven Kennedy",
-      genres: ["Fantasia", "Dark Romance"]
-    },
-    {
-      id: 15,
-      title: "Percy Jackson",
-      volume: "(Vol 1) - Fantasia, Aventura",
-      rating: "4.9",
-      cover: "https://m.media-amazon.com/images/I/51LdV0opNvL._SY445_SX342_.jpg",
-      author: "Rick Riordan",
-      genres: ["Fantasia", "Aventura"]
-    }
-  ];
-
-  // Extrair todos os gêneros únicos
-  const allGenres = [...new Set(allBooks.flatMap(book => book.genres))].sort();
+  // Extrair todos os gêneros únicos (só quando os livros estiverem carregados)
+  const allGenres = useMemo(() => {
+    if (!allBooks || allBooks.length === 0) return [];
+    return [...new Set(allBooks.flatMap(book => book.genres || []))].sort();
+  }, [allBooks]);
 
   // Filtrar e ordenar livros
   const filteredAndSortedBooks = useMemo(() => {
+    if (!allBooks || allBooks.length === 0) return [];
+    
     let filtered = allBooks;
 
     // Filtrar por busca
     if (searchTerm) {
       filtered = filtered.filter(book => 
         book.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        book.author.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        book.genres.some(genre => genre.toLowerCase().includes(searchTerm.toLowerCase()))
+        (book.author && book.author.toLowerCase().includes(searchTerm.toLowerCase())) ||
+        (book.genres && book.genres.some(genre => genre.toLowerCase().includes(searchTerm.toLowerCase())))
       );
     }
 
     // Filtrar por gênero
     if (selectedGenre !== 'all') {
       filtered = filtered.filter(book => 
-        book.genres.includes(selectedGenre)
+        book.genres && book.genres.includes(selectedGenre)
       );
     }
 
@@ -180,16 +50,46 @@ export default function BooksListPage() {
         case 'title':
           return a.title.localeCompare(b.title);
         case 'author':
-          return a.author.localeCompare(b.author);
+          return (a.author || '').localeCompare(b.author || '');
         case 'rating':
-          return parseFloat(b.rating) - parseFloat(a.rating);
+          return parseFloat(b.rating || 0) - parseFloat(a.rating || 0);
         default:
           return 0;
       }
     });
 
     return filtered;
-  }, [searchTerm, selectedGenre, sortBy]);
+  }, [allBooks, searchTerm, selectedGenre, sortBy]);
+
+  // Componente de loading
+  const LoadingComponent = () => (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-12">
+      <div className="text-center py-12">
+        <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-[var(--primary-purple)]"></div>
+        <p className="mt-4 text-gray-600">Carregando livros...</p>
+      </div>
+    </div>
+  );
+
+  // Componente de erro
+  const ErrorComponent = () => (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-12">
+      <div className="text-center py-12">
+        <div className="text-red-500 text-6xl mb-4">📚</div>
+        <h2 className="text-2xl font-semibold text-gray-800 mb-2">Ops! Algo deu errado</h2>
+        <p className="text-red-500 mb-6">Erro ao carregar livros: {error}</p>
+        <button
+          onClick={refetch}
+          className="bg-[var(--primary-purple)] text-white px-6 py-3 rounded-lg hover:bg-[var(--primary-purple)]/90 transition-colors"
+        >
+          Tentar novamente
+        </button>
+      </div>
+    </div>
+  );
+
+  if (loading) return <div className="min-h-screen bg-white"><Header /><LoadingComponent /></div>;
+  if (error) return <div className="min-h-screen bg-white"><Header /><ErrorComponent /></div>;
 
   return (
     <div className="min-h-screen bg-white">

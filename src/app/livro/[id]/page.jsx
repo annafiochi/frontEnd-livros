@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { ArrowLeftOutlined, StarFilled, HeartOutlined, ShareAltOutlined, DownOutlined, CheckOutlined, BookOutlined, ClockCircleOutlined, ReloadOutlined, CloseCircleOutlined } from '@ant-design/icons';
 import Header from '../../components/Header';
+import { useBook } from '../../../hooks/useBooks';
 
 const allBooks = [
   {
@@ -69,6 +70,10 @@ export default function BookDetailsPage() {
   const bookId = parseInt(params.id);
   const [selectedStatus, setSelectedStatus] = useState(null);
   const [showDropdown, setShowDropdown] = useState(false);
+  
+  // Hook para buscar livro específico do backend
+  const { book, loading, error } = useBook(bookId);
+  
   const readingStatuses = [
     { id: 'want-to-read', label: 'Quero ler', icon: BookOutlined, color: '#8902f7' },
     { id: 'reading', label: 'Lendo', icon: ClockCircleOutlined, color: '#8902f7' },
@@ -76,8 +81,42 @@ export default function BookDetailsPage() {
     { id: 'paused', label: 'Relendo', icon: ReloadOutlined, color: '#8902f7' },
     { id: 'dropped', label: 'Abandonei', icon: CloseCircleOutlined, color: '#8902f7' }
   ];
-  const book = allBooks.find(b => b.id === bookId);
-  
+
+  // Componente de loading
+  const LoadingComponent = () => (
+    <div className="min-h-screen bg-white flex items-center justify-center">
+      <div className="text-center">
+        <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-[var(--primary-purple)] mb-4"></div>
+        <p className="text-gray-600">Carregando livro...</p>
+      </div>
+    </div>
+  );
+
+  // Componente de erro
+  const ErrorComponent = () => (
+    <div className="min-h-screen bg-white flex items-center justify-center">
+      <div className="text-center">
+        <div className="text-red-500 text-6xl mb-4">📚</div>
+        <h2 className="text-2xl font-semibold text-gray-800 mb-2">Ops! Algo deu errado</h2>
+        <p className="text-red-500 mb-6">Erro ao carregar livro: {error}</p>
+        <button
+          onClick={() => router.push('/livros')}
+          className="bg-[var(--primary-purple)] text-white px-6 py-3 rounded-lg hover:bg-[var(--primary-purple)]/90 transition-colors mr-4"
+        >
+          Ver todos os livros
+        </button>
+        <button
+          onClick={() => router.push('/')}
+          className="text-[var(--primary-purple)] border border-[var(--primary-purple)] px-6 py-3 rounded-lg hover:bg-[var(--primary-purple)] hover:text-white transition-colors"
+        >
+          Voltar ao início
+        </button>
+      </div>
+    </div>
+  );
+
+  if (loading) return <LoadingComponent />;
+  if (error) return <ErrorComponent />;
   if (!book) {
     return (
       <div className="min-h-screen bg-white flex items-center justify-center">
@@ -183,14 +222,18 @@ export default function BookDetailsPage() {
 
               {/* Gêneros */}
               <div className="flex flex-wrap gap-2 mb-6">
-                {book.genre.map((g, index) => (
+                {book.genres && book.genres.length > 0 ? book.genres.map((g, index) => (
                   <span 
                     key={index}
                     className="px-3 py-1 bg-purple-100 text-[var(--primary-purple)] rounded-full text-sm font-medium"
                   >
                     {g}
                   </span>
-                ))}
+                )) : (
+                  <span className="px-3 py-1 bg-gray-100 text-gray-500 rounded-full text-sm">
+                    Sem categoria
+                  </span>
+                )}
               </div>
             </div>
 
