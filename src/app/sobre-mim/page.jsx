@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import styles from './sobreMim.module.css';
-import Header from '../components/Header';
+import Header from '../components/header/index';
 
 export default function SobreMim() {
   return (

@@ -1,6 +1,6 @@
 'use client';
 
-import BookCard from './BookCard';
+import BookCard from './bookCard/page';
 import { RightOutlined, LeftOutlined } from '@ant-design/icons';
 import { useRef } from 'react';
 

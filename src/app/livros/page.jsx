@@ -3,9 +3,9 @@
 import React, { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeftOutlined, SearchOutlined, FilterOutlined, BookOutlined, StarFilled, HeartOutlined, RocketOutlined, CrownOutlined, SafetyCertificateOutlined, ThunderboltOutlined, FireOutlined, EyeOutlined, HistoryOutlined, ExperimentOutlined, BugOutlined, GiftOutlined } from '@ant-design/icons';
-import Header from '../components/Header';
-import BookCard from '../components/BookCard';
-import { useBooks } from '../../hooks/useBooks';
+import Header from '../components/header/index';
+import BookCard from '../components/bookCard/index';
+import ErrorPage from '../components/errorpage/index';
 
 export default function BooksListPage() {
   const router = useRouter();
@@ -16,19 +16,19 @@ export default function BooksListPage() {
   // Hook para buscar livros do backend
   const { books: allBooks, loading, error, refetch } = useBooks();
 
-  // Extrair todos os gêneros únicos (só quando os livros estiverem carregados)
+  // Extrair todos os gêneros únicos dos livros
   const allGenres = useMemo(() => {
     if (!allBooks || allBooks.length === 0) return [];
     return [...new Set(allBooks.flatMap(book => book.genres || []))].sort();
   }, [allBooks]);
 
-  // Filtrar e ordenar livros
+  // Filtrar e ordenar
   const filteredAndSortedBooks = useMemo(() => {
     if (!allBooks || allBooks.length === 0) return [];
     
     let filtered = allBooks;
 
-    // Filtrar por busca
+    // filtro busca
     if (searchTerm) {
       filtered = filtered.filter(book => 
         book.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -67,23 +67,6 @@ export default function BooksListPage() {
       <div className="text-center py-12">
         <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-[var(--primary-purple)]"></div>
         <p className="mt-4 text-gray-600">Carregando livros...</p>
-      </div>
-    </div>
-  );
-
-  // Componente de erro
-  const ErrorComponent = () => (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-12">
-      <div className="text-center py-12">
-        <div className="text-red-500 text-6xl mb-4">📚</div>
-        <h2 className="text-2xl font-semibold text-gray-800 mb-2">Ops! Algo deu errado</h2>
-        <p className="text-red-500 mb-6">Erro ao carregar livros: {error}</p>
-        <button
-          onClick={refetch}
-          className="bg-[var(--primary-purple)] text-white px-6 py-3 rounded-lg hover:bg-[var(--primary-purple)]/90 transition-colors"
-        >
-          Tentar novamente
-        </button>
       </div>
     </div>
   );
@@ -138,7 +121,7 @@ export default function BooksListPage() {
               </div>
             </div>
 
-            {/* Filtro por gênero */}
+            {/* genero */}
             <div className="relative">
               <div className="flex items-center gap-2 mb-2">
                 <FilterOutlined className="text-[var(--primary-purple)] w-4 h-4" />
@@ -157,7 +140,7 @@ export default function BooksListPage() {
               <FilterOutlined className="absolute right-3 top-1/2 transform -translate-y-1/2 text-[var(--primary-purple)] pointer-events-none mt-3" />
             </div>
 
-            {/* Ordenação */}
+            {/* Ordene por blabla*/}
             <div className="relative">
               <div className="flex items-center gap-2 mb-2">
                 <GiftOutlined className="text-[var(--primary-purple)] w-4 h-4" />

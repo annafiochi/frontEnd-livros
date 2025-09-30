@@ -4,65 +4,64 @@ import React from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { ArrowLeftOutlined, StarFilled, HeartOutlined, ShareAltOutlined, DownOutlined, CheckOutlined, BookOutlined, ClockCircleOutlined, ReloadOutlined, CloseCircleOutlined } from '@ant-design/icons';
-import Header from '../../components/Header';
-import { useBook } from '../../../hooks/useBooks';
-
-const allBooks = [
-  {
-    id: 1,
-    title: "Aliada Do Vilão",
-    volume: "(Vol 3)",
-    rating: "4.3",
-    cover: "https://m.media-amazon.com/images/I/81SKr7i3EHL._SY522_.jpg",
-    author: "Hannah Nicole Maehrer",
-    publicationDate: "2025",
-    genre: ["Fantasia", "Romance"],
-    synopsis: "Em Aliada do Vilão, Evie Sage se vê inesperadamente como a assistente do temido vilão do reino após se candidatar a uma vaga que prometia pouca papelada e decapitações ocasionais. Envolvida em uma trama de caos mágico, planos de assassinato e uma atração imprópria por seu chefe, Evie enfrenta desafios, como uma profecia prestes a desmoronar e assassinos à espreita. Enquanto tenta sobreviver a esse emprego sem destruir o reino ou sua dignidade, ela descobre que ser cúmplice do mal pode levar a revelações sobre lealdade e amor. A trilogia Assistente do Vilão, escrita por Hannah Nicole Maehrer, mistura contos de fadas, humor e romance, mostrando que vilões podem ser ainda mais fascinantes que príncipes.",
-    pages: 608,
-    language: "Português"
-  },
-  {
-    id: 2,
-    title: "Keeping",
-    volume: "(Vol 2)",
-    rating: "5.0",
-    cover: "https://m.media-amazon.com/images/I/81CXJbkiOhL._SY522_.jpg",
-    author: "Chloe Walsh",
-    publicationDate: "2025",
-    genre: ["Romance", "Drama", ],
-    synopsis: "Johnny Kavanagh tem levado uma vida diferente desde que uma lesão o deixou de fora do jogo. Ele nunca tinha imaginado a vida sem sua amada camisa 13 e, agora que foi obrigado a sair de licença, está perdido. Mas também jamais imaginou que pudesse dividir esse momento com alguém, ou melhor, uma garota.Shannon Lynch sempre foi boa em guardar segredos. Ela percebeu que homens ruins não existem só nos livros, pelo contrário: são bem reais. Após uma viagem traumatizante para Dublin, ela está fazendo de tudo para proteger seus irmãos mais novos. No processo, Shannon acaba retomando antigos hábitos, se escondendo na tentativa de agarrar o pouco de futuro que lhe resta.",
-    pages: 1105,
-    language: "Português"
-  },
-  {
-    id: 3,
-    title: "A Hipótese do Amor",
-    volume: "Volume único",
-    rating: "4.0",
-    cover: "https://m.media-amazon.com/images/I/81LTEfXYgcL._SY522_.jpg",
-    author: "Ali Hazelwood",
-    publicationDate: "2022",
-    genre: ["Romance", "Ficção Científica"],
-    synopsis: "Uma cientista brilhante se vê forçada a fingir um relacionamento com seu pior inimigo acadêmico. O que começa como uma farsa logo se transforma em algo muito mais real e complicado, questionando tudo o que ela pensava saber sobre amor e ciência.",
-    pages: 332,
-    language: "Português"
-  },
-  {
-    id: 4,
-    title: "Melhor que nos Filmes",
-    volume: "(Vol 1) - Romance, Comédia",
-    rating: "4.8",
-    cover: "https://m.media-amazon.com/images/I/41pWbbQWPeL._SY445_SX342_.jpg",
-    author: "Lynn Painter",
-    publicationDate: "2022",
-    genre: ["Romance", "Comédia"],
-    synopsis: "Elizabeth Buxbaum sempre soube que seu vizinho não seria um bom namorado. Apesar de todos acharem Wesley Bennett simpático e muito bonito, Liz tinha certeza de que, na verdade, ele era um chato de galochas.Mas Michael Young era diferente. O amor de infância de Liz estava à altura dos protagonistas das comédias românticas que ela tanto gostava, só que havia se mudado para longe quando os dois ainda eram crianças. Dez anos depois, ele estava de volta, mais lindo e charmoso do que nunca.Esbarrar com o garoto na escola foi como um sinal do universo. O último ano do ensino médio clamava por acontecimentos grandiosos, um baile inesquecível e momentos apaixonantes. Por isso, como uma boa romântica incurável, Liz estava determinada a fazer qualquer coisa para conquistar o verdadeiro amor. Até mesmo pedir ajuda ao vizinho irritante.",
-    pages: 352,
-    language: "Português",
-    publisher: "Editora Suma"
-  },
+import Header from '../../components/header';
+import ErrorPage from '../../components/errorpage';
+// const allBooks = [
+//   {
+//     id: 1,
+//     title: "Aliada Do Vilão",
+//     volume: "(Vol 3)",
+//     rating: "4.3",
+//     cover: "https://m.media-amazon.com/images/I/81SKr7i3EHL._SY522_.jpg",
+//     author: "Hannah Nicole Maehrer",
+//     publicationDate: "2025",
+//     genre: ["Fantasia", "Romance"],
+//     synopsis: "Em Aliada do Vilão, Evie Sage se vê inesperadamente como a assistente do temido vilão do reino após se candidatar a uma vaga que prometia pouca papelada e decapitações ocasionais. Envolvida em uma trama de caos mágico, planos de assassinato e uma atração imprópria por seu chefe, Evie enfrenta desafios, como uma profecia prestes a desmoronar e assassinos à espreita. Enquanto tenta sobreviver a esse emprego sem destruir o reino ou sua dignidade, ela descobre que ser cúmplice do mal pode levar a revelações sobre lealdade e amor. A trilogia Assistente do Vilão, escrita por Hannah Nicole Maehrer, mistura contos de fadas, humor e romance, mostrando que vilões podem ser ainda mais fascinantes que príncipes.",
+//     pages: 608,
+//     language: "Português"
+//   },
+//   {
+//     id: 2,
+//     title: "Keeping",
+//     volume: "(Vol 2)",
+//     rating: "5.0",
+//     cover: "https://m.media-amazon.com/images/I/81CXJbkiOhL._SY522_.jpg",
+//     author: "Chloe Walsh",
+//     publicationDate: "2025",
+//     genre: ["Romance", "Drama", ],
+//     synopsis: "Johnny Kavanagh tem levado uma vida diferente desde que uma lesão o deixou de fora do jogo. Ele nunca tinha imaginado a vida sem sua amada camisa 13 e, agora que foi obrigado a sair de licença, está perdido. Mas também jamais imaginou que pudesse dividir esse momento com alguém, ou melhor, uma garota.Shannon Lynch sempre foi boa em guardar segredos. Ela percebeu que homens ruins não existem só nos livros, pelo contrário: são bem reais. Após uma viagem traumatizante para Dublin, ela está fazendo de tudo para proteger seus irmãos mais novos. No processo, Shannon acaba retomando antigos hábitos, se escondendo na tentativa de agarrar o pouco de futuro que lhe resta.",
+//     pages: 1105,
+//     language: "Português"
+//   },
+//   {
+//     id: 3,
+//     title: "A Hipótese do Amor",
+//     volume: "Volume único",
+//     rating: "4.0",
+//     cover: "https://m.media-amazon.com/images/I/81LTEfXYgcL._SY522_.jpg",
+//     author: "Ali Hazelwood",
+//     publicationDate: "2022",
+//     genre: ["Romance", "Ficção Científica"],
+//     synopsis: "Uma cientista brilhante se vê forçada a fingir um relacionamento com seu pior inimigo acadêmico. O que começa como uma farsa logo se transforma em algo muito mais real e complicado, questionando tudo o que ela pensava saber sobre amor e ciência.",
+//     pages: 332,
+//     language: "Português"
+//   },
+//   {
+//     id: 4,
+//     title: "Melhor que nos Filmes",
+//     volume: "(Vol 1) - Romance, Comédia",
+//     rating: "4.8",
+//     cover: "https://m.media-amazon.com/images/I/41pWbbQWPeL._SY445_SX342_.jpg",
+//     author: "Lynn Painter",
+//     publicationDate: "2022",
+//     genre: ["Romance", "Comédia"],
+//     synopsis: "Elizabeth Buxbaum sempre soube que seu vizinho não seria um bom namorado. Apesar de todos acharem Wesley Bennett simpático e muito bonito, Liz tinha certeza de que, na verdade, ele era um chato de galochas.Mas Michael Young era diferente. O amor de infância de Liz estava à altura dos protagonistas das comédias românticas que ela tanto gostava, só que havia se mudado para longe quando os dois ainda eram crianças. Dez anos depois, ele estava de volta, mais lindo e charmoso do que nunca.Esbarrar com o garoto na escola foi como um sinal do universo. O último ano do ensino médio clamava por acontecimentos grandiosos, um baile inesquecível e momentos apaixonantes. Por isso, como uma boa romântica incurável, Liz estava determinada a fazer qualquer coisa para conquistar o verdadeiro amor. Até mesmo pedir ajuda ao vizinho irritante.",
+//     pages: 352,
+//     language: "Português",
+//     publisher: "Editora Suma"
+//   },
   
-];
+// ];
 
 export default function BookDetailsPage() {
   const params = useParams();
@@ -82,7 +81,6 @@ export default function BookDetailsPage() {
     { id: 'dropped', label: 'Abandonei', icon: CloseCircleOutlined, color: '#8902f7' }
   ];
 
-  // Componente de loading
   const LoadingComponent = () => (
     <div className="min-h-screen bg-white flex items-center justify-center">
       <div className="text-center">
@@ -92,28 +90,6 @@ export default function BookDetailsPage() {
     </div>
   );
 
-  // Componente de erro
-  const ErrorComponent = () => (
-    <div className="min-h-screen bg-white flex items-center justify-center">
-      <div className="text-center">
-        <div className="text-red-500 text-6xl mb-4">📚</div>
-        <h2 className="text-2xl font-semibold text-gray-800 mb-2">Ops! Algo deu errado</h2>
-        <p className="text-red-500 mb-6">Erro ao carregar livro: {error}</p>
-        <button
-          onClick={() => router.push('/livros')}
-          className="bg-[var(--primary-purple)] text-white px-6 py-3 rounded-lg hover:bg-[var(--primary-purple)]/90 transition-colors mr-4"
-        >
-          Ver todos os livros
-        </button>
-        <button
-          onClick={() => router.push('/')}
-          className="text-[var(--primary-purple)] border border-[var(--primary-purple)] px-6 py-3 rounded-lg hover:bg-[var(--primary-purple)] hover:text-white transition-colors"
-        >
-          Voltar ao início
-        </button>
-      </div>
-    </div>
-  );
 
   if (loading) return <LoadingComponent />;
   if (error) return <ErrorComponent />;
@@ -157,7 +133,7 @@ export default function BookDetailsPage() {
                 />
               </div>
               <div className="flex gap-3 mt-6">
-                {/* Dropdown de Status de Leitura */}
+                {/* Status de Leitura */}
                 <div className="flex-1 relative">
                   <button 
                     onClick={() => setShowDropdown(!showDropdown)}
@@ -179,7 +155,7 @@ export default function BookDetailsPage() {
                     <DownOutlined className={`transition-transform ${showDropdown ? 'rotate-180' : ''}`} />
                   </button>
 
-                  {/* Dropdown Menu */}
+                  {/* Menu */}
                   {showDropdown && (
                     <div className="absolute bottom-full left-0 right-0 mb-2 bg-white border border-gray-200 rounded-xl shadow-lg z-10 overflow-hidden">
                       {readingStatuses.map((status) => (

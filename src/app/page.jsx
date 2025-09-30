@@ -1,100 +1,63 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import Header from './components/Header';
-import BookSection from './components/BookSection';
+import Header from './components/header/index';
+//import BookSection from './components/bookSection/index';
 import { useRouter } from 'next/navigation';
-import { useFeaturedBooks, usePopularBooks } from '../hooks/useBooks';
+//import ErrorPage from './components/errorpage/index';
+
 
 export default function Home() {
   const router = useRouter();
-  const { featuredBooks, loading: loadingFeatured, error: errorFeatured } = useFeaturedBooks();
-  const { popularBooks, loading: loadingPopular, error: errorPopular } = usePopularBooks();
+  const [books, setBooks] = useState([]);
+  const [error, setError] = useState(false);
 
-  // Componente de loading
-  const LoadingSection = () => (
-    <div className="px-4 py-8">
-      <div className="max-w-7xl mx-auto">
-        <div className="h-6 bg-gray-200 rounded w-32 mb-4 animate-pulse"></div>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-          {[...Array(5)].map((_, i) => (
-            <div key={i} className="animate-pulse">
-              <div className="bg-gray-200 h-64 rounded-lg mb-2"></div>
-              <div className="bg-gray-200 h-4 rounded w-3/4 mb-1"></div>
-              <div className="bg-gray-200 h-3 rounded w-1/2"></div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL;
 
-  // Componente de erro
-  const ErrorSection = ({ title, error, onRetry }) => (
-    <div className="px-4 py-8">
-      <div className="max-w-7xl mx-auto text-center">
-        <h2 className="text-xl font-semibold text-gray-800 mb-2">{title}</h2>
-        <p className="text-red-500 mb-4">Erro ao carregar livros: {error}</p>
-        <button
-          onClick={onRetry}
-          className="bg-[var(--primary-purple)] text-white px-6 py-2 rounded-lg hover:bg-[var(--primary-purple)]/90 transition-colors"
-        >
-          Tentar novamente
-        </button>
-      </div>
-    </div>
-  );
+  
+  useEffect(() => {
+    // Função para buscar livros em destaque
+    const fetchFeaturedBooks = async () => {
+      try {
+        const response = await fetch(`${apiUrl}/livros`);
+        const data = await response.json();
+        setBooks(data);
+      }
+      catch (error) {
+        console.error('Erro ao buscar livros:', error);
+        setError(true);
+      }
+    };
+    fetchFeaturedBooks();
+  }, [apiUrl]);
+
 
   return (
     <div className="min-h-screen bg-[var(--off-white)]">
       <Header />
 
       <main className="pt-4">
-        {/* Seção Para Você */}
-        {loadingFeatured ? (
-          <LoadingSection />
-        ) : errorFeatured ? (
-          <ErrorSection 
-            title="Para você" 
-            error={errorFeatured} 
-            onRetry={() => window.location.reload()} 
-          />
-        ) : (
-          <BookSection
-            title="Para você"
-            books={featuredBooks}
-            showMore={true}
-          />
-        )}
-
-        {/* Seção Sugeridos */}
-        {loadingPopular ? (
-          <LoadingSection />
-        ) : errorPopular ? (
-          <ErrorSection 
-            title="Sugeridos" 
-            error={errorPopular} 
-            onRetry={() => window.location.reload()} 
-          />
-        ) : (
-          <BookSection
-            title="Sugeridos"
-            books={popularBooks}
-            showMore={true}
-          />
-        )}
-
-        {/* Botão para ver todos os livros */}
-        <div className="px-4 py-6">
-          <div className="max-w-7xl mx-auto text-center">
-            <button
-              onClick={() => router.push('/livros')}
-              className="bg-[var(--primary-purple)] text-white px-8 py-3 rounded-xl font-medium hover:bg-[var(--primary-purple)]/90 transition-colors"
-            >
-              Ver todos os livros
-            </button>
+        <h2 className="text-2xl font-bold text-center mb-6">Bem vindo de volta Leitor(a)!</h2>
+        {books.length === 0 ? (
+          <div>
+            <p className="text-center">Nenhum livro encontrado.</p>
           </div>
-        </div>
+        ) : (
+          <div className="flex flex-row gap-6 justify-center items-start overflow-x-auto px-4 py-2">
+            {books.map((book, index) => (
+              <div key={index} className="flex flex-col items-center bg-white rounded-lg shadow-md p-4 min-w-[150px] max-w-[150px]">
+                <img
+                  src={book.imageUrl ? book.imageUrl : '/images/logo.png'}
+                  alt={book.title ? book.title : 'Livro'}
+                  className="w-28 h-40 object-cover rounded mb-2 border"
+                />
+                <div className="font-semibold text-center text-sm mb-1 truncate w-full">{book.title ? book.title : 'Sem título'}</div>
+                <div className="text-xs text-gray-600 text-center mb-1 truncate w-full">{book.author ? book.author : 'Autor desconhecido'}</div>
+                <div className="text-xs text-blue-700 text-center font-bold">{'Sem avaliação'}</div>
+              </div>
+            ))}
+          </div>
+        )}
       </main>
     </div>
   );
