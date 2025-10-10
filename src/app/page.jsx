@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Header from './components/header/index';
-//import BookSection from './components/bookSection/index';
+import BookCard from './components/bookCard/index';
 import { useRouter } from 'next/navigation';
 //import ErrorPage from './components/errorpage/index';
 
@@ -13,7 +13,7 @@ export default function Home() {
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4001';
 
   
   useEffect(() => {
@@ -41,9 +41,7 @@ export default function Home() {
       }
     };
     
-    if (apiUrl) {
-      fetchFeaturedBooks();
-    }
+    fetchFeaturedBooks();
   }, [apiUrl]);
 
 
@@ -69,22 +67,15 @@ export default function Home() {
         ) : (
           <div className="flex flex-row gap-6 justify-center items-start overflow-x-auto px-4 py-2">
             {books.map((book, index) => (
-              <div key={book.id || index} className="flex flex-col items-center bg-white rounded-lg shadow-md p-4 min-w-[150px] max-w-[150px]">
-                <img
-                  src={book.capa || book.imagem || book.imageUrl || '/placeholder-book.png'}
-                  alt={book.titulo || book.title || 'Sem título'}
-                  className="w-28 h-40 object-cover rounded mb-2 border"
-                />
-                <div className="font-semibold text-center text-sm mb-1 truncate w-full">
-                  {book.titulo || book.title || 'Sem título'}
-                </div>
-                <div className="text-xs text-gray-600 text-center mb-1 truncate w-full">
-                  {book.autor || book.author || 'Autor desconhecido'}
-                </div>
-                <div className="text-xs text-blue-700 text-center font-bold">
-                  {book.avaliacao || book.rating || 'Sem avaliação'}
-                </div>
-              </div>
+              <BookCard
+                key={book.id || index}
+                id={book.id}
+                title={book.titulo || book.title || 'Sem título'}
+                author={book.autor || book.author || 'Autor desconhecido'}
+                rating={book.avaliacao || book.rating}
+                volume={book.volume}
+                cover={book.capa || book.imagem || book.imageUrl || '/placeholder-book.png'}
+              />
             ))}
           </div>
         )}

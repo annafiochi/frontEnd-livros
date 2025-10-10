@@ -1,11 +1,57 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { useState } from 'react';
 import { ArrowLeftOutlined, StarFilled, HeartOutlined, ShareAltOutlined, DownOutlined, CheckOutlined, BookOutlined, ClockCircleOutlined, ReloadOutlined, CloseCircleOutlined } from '@ant-design/icons';
 import Header from '../../components/header';
 import ErrorPage from '../../components/errorpage';
+
+// Hook customizado para buscar um livro específico
+function useBook(bookId) {
+  const [book, setBook] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const fetchBook = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        
+        const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4001';
+        const response = await fetch(`${apiUrl}/livros/${bookId}`);
+        
+        if (!response.ok) {
+          throw new Error(`Erro ao buscar livro: ${response.status}`);
+        }
+        
+        const data = await response.json();
+        console.log('📦 Dados do livro:', data);
+        console.log('📝 Campos disponíveis:', Object.keys(data));
+        console.log('📚 Title:', data.title);
+        console.log('✍️ Author:', data.author);
+        console.log('📖 Synposee:', data.synposee);
+        console.log('🏷️ Genres:', data.genres);
+        console.log('📄 Pages:', data.pages);
+        console.log('📅 ReleaseYear:', data.releaseYear);
+        console.log('🖼️ ImageUrl:', data.imageUrl);
+        
+        setBook(data);
+      } catch (err) {
+        console.error('❌ Erro ao carregar livro:', err);
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (bookId) {
+      fetchBook();
+    }
+  }, [bookId]);
+
+  return { book, loading, error };
+}
 // const allBooks = [
 //   {
 //     id: 1,
@@ -90,6 +136,21 @@ export default function BookDetailsPage() {
     </div>
   );
 
+  const ErrorComponent = () => (
+    <div className="min-h-screen bg-white flex items-center justify-center">
+      <div className="text-center">
+        <h1 className="text-2xl font-bold text-red-600 mb-4">Erro ao carregar livro</h1>
+        <p className="text-gray-600 mb-4">{error}</p>
+        <button 
+          onClick={() => router.push('/')}
+          className="text-[var(--primary-purple)] hover:underline"
+        >
+          Voltar para início
+        </button>
+      </div>
+    </div>
+  );
+
 
   if (loading) return <LoadingComponent />;
   if (error) return <ErrorComponent />;
@@ -127,8 +188,8 @@ export default function BookDetailsPage() {
             <div className="sticky top-24">
               <div className="bg-gray-100 rounded-2xl overflow-hidden shadow-lg">
                 <img 
-                  src={book.cover} 
-                  alt={book.title}
+                  src={book.imageUrl || '/placeholder-book.png'} 
+                  alt={book.title || 'Sem título'}
                   className="w-full h-auto object-cover"
                 />
               </div>
@@ -192,20 +253,22 @@ export default function BookDetailsPage() {
           </div>
           <div className="lg:col-span-2">
             <div className="mb-6">
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">{book.title}</h1>
-              <p className="text-lg text-gray-600 mb-3">{book.volume}</p>
-              <p className="text-gray-700 mb-4">por <span className="font-medium">{book.author}</span></p>
+              <h1 className="text-3xl font-bold text-gray-900 mb-2">{book.title || 'Sem título'}</h1>
+              {book.volume && <p className="text-lg text-gray-600 mb-3">{book.volume}</p>}
+              <p className="text-gray-700 mb-4">por <span className="font-medium text-[var(--primary-purple)]">{book.author || 'Autor desconhecido'}</span></p>
 
               {/* Gêneros */}
               <div className="flex flex-wrap gap-2 mb-6">
-                {book.genres && book.genres.length > 0 ? book.genres.map((g, index) => (
-                  <span 
-                    key={index}
-                    className="px-3 py-1 bg-purple-100 text-[var(--primary-purple)] rounded-full text-sm font-medium"
-                  >
-                    {g}
-                  </span>
-                )) : (
+                {book.genres && typeof book.genres === 'string' && book.genres.trim() !== '' ? (
+                  book.genres.split(',').map((g, index) => (
+                    <span 
+                      key={index}
+                      className="px-3 py-1 bg-purple-100 text-[var(--primary-purple)] rounded-full text-sm font-medium"
+                    >
+                      {g.trim()}
+                    </span>
+                  ))
+                ) : (
                   <span className="px-3 py-1 bg-gray-100 text-gray-500 rounded-full text-sm">
                     Sem categoria
                   </span>
@@ -216,25 +279,29 @@ export default function BookDetailsPage() {
             {/* Sinopse */}
             <div className="mb-8">
               <h2 className="text-xl font-semibold text-gray-900 mb-4">Sinopse</h2>
-              <p className="text-gray-700 leading-relaxed">{book.synopsis}</p>
+              <p className="text-gray-700 leading-relaxed">
+                {book.synposee || book.synopsis || book.sinopse || 'Sinopse não disponível.'}
+              </p>
             </div>
 
             {/* Detalhes do livro */}
             <div className="bg-gray-50 rounded-xl p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">Detalhes</h3>
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                 <div>
                   <span className="text-gray-500 text-sm">Páginas</span>
-                  <p className="font-medium">{book.pages}</p>
+                  <p className="font-medium">{book.pages || 'N/A'}</p>
                 </div>
                 <div>
-                  <span className="text-gray-500 text-sm">Idioma</span>
-                  <p className="font-medium">{book.language}</p>
+                  <span className="text-gray-500 text-sm">Ano de Lançamento</span>
+                  <p className="font-medium">{book.releaseYear || 'N/A'}</p>
                 </div>
-                <div>
-                  <span className="text-gray-500 text-sm">Publicação</span>
-                  <p className="font-medium">{book.publicationDate}</p>
-                </div>
+                {book.status && (
+                  <div>
+                    <span className="text-gray-500 text-sm">Status de Leitura</span>
+                    <p className="font-medium capitalize">{book.status}</p>
+                  </div>
+                )}
               </div>
             </div>
           </div>
