@@ -63,114 +63,13 @@ export default function ProfilePage() {
   ];
 
   
-  // const booksByCategory = {
-  //   'want-to-read': [
-  //     {
-  //       id: 4,
-  //       title: "Melhor que nos Filmes",
-  //       volume: "(Vol 1)",
-  //       rating: "4.8",
-  //       cover: "https://m.media-amazon.com/images/I/41pWbbQWPeL._SY445_SX342_.jpg",
-  //       author: "Lynn Painter"
-  //     },
-  //     {
-  //       id: 7,
-  //       title: "É Assim que Acaba",
-  //       volume: "(Vol 1)",
-  //       rating: "5.0",
-  //       cover: "https://m.media-amazon.com/images/I/91r5G8RxqfL._SY522_.jpg",
-  //       author: "Colleen Hoover"
-  //     },
-  //     {
-  //       id: 11,
-  //       title: "Powerless",
-  //       volume: "(Vol 1)",
-  //       rating: "5.0",
-  //       cover: "https://m.media-amazon.com/images/I/91Zc11LYzcL._SY522_.jpg",
-  //       author: "Lauren Roberts"
-  //     }
-  //   ],
-  //   'reading': [
-  //     {
-  //       id: 1,
-  //       title: "Aliada Do Vilão",
-  //       volume: "(Vol 3)",
-  //       rating: "4.3",
-  //       cover: "https://m.media-amazon.com/images/I/81SKr7i3EHL._SY522_.jpg",
-  //       author: "Hannah Nicole Maehrer"
-  //     },
-  //     {
-  //       id: 15,
-  //       title: "Percy Jackson",
-  //       volume: "(Vol 1)",
-  //       rating: "4.9",
-  //       cover: "https://m.media-amazon.com/images/I/51LdV0opNvL._SY445_SX342_.jpg",
-  //       author: "Rick Riordan"
-  //     }
-  //   ],
-  //   'read': [
-  //     {
-  //       id: 2,
-  //       title: "Keeping",
-  //       volume: "(Vol 2)",
-  //       rating: "5.0",
-  //       cover: "https://m.media-amazon.com/images/I/81CXJbkiOhL._SY522_.jpg",
-  //       author: "Sarah Henning"
-  //     },
-  //     {
-  //       id: 3,
-  //       title: "A Hipótese do Amor",
-  //       volume: "Volume único",
-  //       rating: "4.0",
-  //       cover: "https://m.media-amazon.com/images/I/81LTEfXYgcL._SY522_.jpg",
-  //       author: "Ali Hazelwood"
-  //     },
-  //     {
-  //       id: 6,
-  //       title: "Os Crimes ABC",
-  //       volume: "Volume único",
-  //       rating: "4.5",
-  //       cover: "https://m.media-amazon.com/images/I/41wOMwY6NRL._SY445_SX342_.jpg",
-  //       author: "Agatha Christie"
-  //     },
-  //     {
-  //       id: 10,
-  //       title: "Táticas do Amor",
-  //       volume: "Volume único",
-  //       rating: "4.9",
-  //       cover: "https://m.media-amazon.com/images/I/51DCDy0meIL._SY522_.jpg",
-  //       author: "Samantha Young"
-  //     }
-  //   ],
-  //   'paused': [
-  //     {
-  //       id: 5,
-  //       title: "Divinos Rivais",
-  //       volume: "(Vol 1)",
-  //       rating: "3.0",
-  //       cover: "https://m.media-amazon.com/images/I/810NKENMWoL._SY522_.jpg",
-  //       author: "Rebecca Ross"
-  //     },
-  //     {
-  //       id: 12,
-  //       title: "Verity",
-  //       volume: "Volume único",
-  //       rating: "4.4",
-  //       cover: "https://m.media-amazon.com/images/I/91SDZ2eUj+L._SY522_.jpg",
-  //       author: "Colleen Hoover"
-  //     }
-  //   ],
-  //   'dropped': [
-  //     {
-  //       id: 13,
-  //       title: "A Biblioteca Da Meia Noite",
-  //       volume: "Volume único",
-  //       rating: "2.7",
-  //       cover: "https://m.media-amazon.com/images/I/81iqH8dpjuL._SL1500_.jpg",
-  //       author: "Matt Haig"
-  //     }
-  //   ]
-  // };
+  const booksByCategory = {
+    'want-to-read': [],
+    'reading': [],
+    'read': [],
+    'paused': [],
+    'dropped': []
+  };
 
   // Função para obter livros da categoria que eu escolhi
   const getActiveBooks = () => {
