@@ -2,8 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { ArrowLeftOutlined, StarFilled, HeartOutlined, ShareAltOutlined, DownOutlined, CheckOutlined, BookOutlined, ClockCircleOutlined, ReloadOutlined, CloseCircleOutlined } from '@ant-design/icons';
-import Header from '../../components/header';
+import { ArrowLeftOutlined, StarFilled, HeartOutlined, ShareAltOutlined, DownOutlined, CheckOutlined, BookOutlined, ClockCircleOutlined, ReloadOutlined, CloseCircleOutlined, MenuOutlined, InfoCircleOutlined } from '@ant-design/icons';
+import Image from 'next/image';
 import ErrorPage from '../../components/errorpage';
 
 // Hook customizado para buscar um livro específico
@@ -119,13 +119,68 @@ export default function BookDetailsPage() {
   // Hook para buscar livro específico do backend
   const { book, loading, error } = useBook(bookId);
   
+  // Carregar o status atual do livro quando ele for carregado
+  useEffect(() => {
+    if (book && book.status) {
+      const currentStatus = readingStatuses.find(s => s.id === book.status);
+      if (currentStatus) {
+        setSelectedStatus(currentStatus);
+      }
+    }
+  }, [book]);
+  
   const readingStatuses = [
-    { id: 'want-to-read', label: 'Quero ler', icon: BookOutlined, color: '#8902f7' },
-    { id: 'reading', label: 'Lendo', icon: ClockCircleOutlined, color: '#8902f7' },
-    { id: 'read', label: 'Lido', icon: CheckOutlined, color: '#8902f7' },
-    { id: 'paused', label: 'Relendo', icon: ReloadOutlined, color: '#8902f7' },
-    { id: 'dropped', label: 'Abandonei', icon: CloseCircleOutlined, color: '#8902f7' }
+    { id: 'quero-ler', label: 'Quero ler', icon: BookOutlined, color: '#8902f7' },
+    { id: 'lendo', label: 'Lendo', icon: ClockCircleOutlined, color: '#8902f7' },
+    { id: 'lidos', label: 'Lido', icon: CheckOutlined, color: '#8902f7' },
+    { id: 'relendo', label: 'Relendo', icon: ReloadOutlined, color: '#8902f7' },
+    { id: 'abandonei', label: 'Abandonei', icon: CloseCircleOutlined, color: '#8902f7' }
   ];
+
+  // Função para atualizar o status do livro
+  const handleStatusChange = async (status) => {
+    try {
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4001';
+      
+      // Converter genres de volta para string se for array
+      const genresString = typeof book.genres === 'string' 
+        ? book.genres 
+        : (Array.isArray(book.genres) ? book.genres.join(', ') : '');
+      
+      // Primeiro, vamos tentar atualizar usando a rota normal PUT /livros/:id
+      // Precisamos enviar todos os campos do livro + o novo status
+      const response = await fetch(`${apiUrl}/livros/${bookId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          title: book.title,
+          synposee: book.synposee || '',
+          releaseYear: book.releaseYear,
+          genres: genresString,
+          imageUrl: book.imageUrl,
+          author: book.author,
+          pages: book.pages,
+          shelfId: book.shelfId,
+          status: status.id  // Novo status
+        })
+      });
+      
+      if (response.ok) {
+        setSelectedStatus(status);
+        setShowDropdown(false);
+        console.log('✅ Status atualizado para:', status.label);
+        // Recarregar a página para atualizar os dados
+        window.location.reload();
+      } else {
+        const errorData = await response.json();
+        console.error('❌ Erro ao atualizar status:', errorData);
+        alert('Erro ao atualizar status. Verifique o console.');
+      }
+    } catch (error) {
+      console.error('❌ Erro ao atualizar status:', error);
+      alert('Erro ao atualizar status: ' + error.message);
+    }
+  };
 
   const LoadingComponent = () => (
     <div className="min-h-screen bg-white flex items-center justify-center">
@@ -172,90 +227,131 @@ export default function BookDetailsPage() {
 
   return (
     <div className="min-h-screen bg-white">
-      <Header />
+      {/* Header customizado sem ícone de perfil */}
+      <header className="bg-white/95 backdrop-blur-md px-2 sm:px-3 py-2 sm:py-2.5 sticky top-0 z-50 shadow-sm border-b border-gray-100">
+        <div className="w-full flex items-center justify-between">
+          <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
+            <MenuOutlined className="text-[var(--primary-purple)] text-base sm:text-lg md:hidden" />
+            
+            {/* Logo */}
+            <button 
+              onClick={() => router.push('/')}
+              className="transition-transform hover:scale-105 flex-shrink-0"
+            >
+              <Image
+                src="/images/logo.png"
+                alt="LOOB - Logo"
+                width={60}
+                height={60}
+                className="object-contain cursor-pointer sm:w-[80px] sm:h-[80px]"
+              />
+            </button>
+          </div>
+          <div className="hidden lg:flex items-center flex-1 justify-center px-4">
+            <span className="text-[var(--text-dark)] font-medium text-sm">
+              Bem vindo de volta <span className="text-[var(--primary-purple)]">Leitor(a)</span>!
+            </span>
+          </div>
+          <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+            <button 
+              onClick={() => router.push('/sobre-mim')}
+              className="w-8 h-8 sm:w-10 sm:h-10 bg-[var(--primary-purple)] hover:bg-purple-700 text-white rounded-full flex items-center justify-center transition-all hover:scale-110 shadow-md hover:shadow-lg flex-shrink-0"
+              title="Sobre Mim"
+            >
+              <InfoCircleOutlined className="text-sm sm:text-base" />
+            </button>
+          </div>
+        </div>
+      </header>
       
-      <main className="max-w-6xl mx-auto px-4 py-6">
+      <main className="max-w-6xl mx-auto px-2 sm:px-4 py-4 sm:py-6">
         <button 
           onClick={() => router.back()}
-          className="flex items-center gap-2 text-[var(--primary-purple)] hover:underline mb-6"
+          className="flex items-center gap-2 text-[var(--primary-purple)] hover:underline mb-4 md:mb-6 text-sm md:text-base"
         >
           <ArrowLeftOutlined />
           <span>Voltar</span>
         </button>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8">
           <div className="lg:col-span-1">
-            <div className="sticky top-24">
-              <div className="bg-gray-100 rounded-2xl overflow-hidden shadow-lg">
+            <div className="lg:sticky lg:top-24">
+              <div className="bg-gray-100 rounded-xl md:rounded-2xl overflow-hidden shadow-lg mx-auto max-w-xs lg:max-w-none">
                 <img 
                   src={book.imageUrl || '/placeholder-book.png'} 
                   alt={book.title || 'Sem título'}
                   className="w-full h-auto object-cover"
                 />
               </div>
-              <div className="flex gap-3 mt-6">
+              <div className="flex gap-2 md:gap-3 mt-4 md:mt-6">
                 {/* Status de Leitura */}
                 <div className="flex-1 relative">
                   <button 
                     onClick={() => setShowDropdown(!showDropdown)}
-                    className="w-full bg-[var(--primary-purple)] text-white py-3 px-4 rounded-xl font-medium hover:bg-[var(--primary-purple)]/90 transition-colors flex items-center justify-between"
+                    className="w-full bg-[var(--primary-purple)] text-white py-2.5 md:py-3 px-3 md:px-4 rounded-lg md:rounded-xl font-medium hover:bg-[var(--primary-purple)]/90 transition-colors flex items-center justify-between text-sm md:text-base"
                   >
                     <div className="flex items-center gap-2">
                       {selectedStatus ? (
                         <>
-                          {React.createElement(selectedStatus.icon, { style: { color: 'white' } })}
+                          {React.createElement(selectedStatus.icon, { style: { color: 'white' }, className: 'text-sm md:text-base' })}
                           <span>{selectedStatus.label}</span>
                         </>
                       ) : (
                         <>
-                          <BookOutlined />
+                          <BookOutlined className="text-sm md:text-base" />
                           <span>Adicionar à lista</span>
                         </>
                       )}
                     </div>
-                    <DownOutlined className={`transition-transform ${showDropdown ? 'rotate-180' : ''}`} />
+                    <DownOutlined className={`transition-transform text-xs md:text-sm ${showDropdown ? 'rotate-180' : ''}`} />
                   </button>
 
                   {/* Menu */}
                   {showDropdown && (
                     <div className="absolute bottom-full left-0 right-0 mb-2 bg-white border border-gray-200 rounded-xl shadow-lg z-10 overflow-hidden">
-                      {readingStatuses.map((status) => (
-                        <button
-                          key={status.id}
-                          onClick={() => {
-                            setSelectedStatus(status);
-                            setShowDropdown(false);
-                          }}
-                          className="w-full px-4 py-3 text-left hover:bg-purple-50 hover:text-[var(--primary-purple)] transition-colors flex items-center gap-3 text-gray-700 border-b border-gray-100 last:border-b-0 group"
-                        >
-                          {React.createElement(status.icon, { 
-                            className: "group-hover:text-[var(--primary-purple)] transition-colors",
-                            style: { color: status.color, fontSize: '16px' } 
-                          })}
-                          <span className="font-medium group-hover:text-[var(--primary-purple)] transition-colors">{status.label}</span>
-                          {selectedStatus?.id === status.id && (
-                            <CheckOutlined className="ml-auto text-[var(--primary-purple)]" />
-                          )}
-                        </button>
-                      ))}
+                      {readingStatuses.map((status) => {
+                        const isSelected = selectedStatus?.id === status.id;
+                        return (
+                          <button
+                            key={status.id}
+                            onClick={() => handleStatusChange(status)}
+                            className={`w-full px-4 py-3 text-left transition-all flex items-center gap-3 border-b border-gray-100 last:border-b-0 group ${
+                              isSelected 
+                                ? 'bg-gradient-to-r from-purple-50 to-purple-100 text-[var(--primary-purple)]' 
+                                : 'hover:bg-purple-50 hover:text-[var(--primary-purple)] text-gray-700'
+                            }`}
+                          >
+                            {React.createElement(status.icon, { 
+                              className: `transition-colors ${isSelected ? 'text-[var(--primary-purple)]' : 'group-hover:text-[var(--primary-purple)]'}`,
+                              style: { fontSize: '16px' } 
+                            })}
+                            <span className={`font-medium transition-colors ${isSelected ? 'text-[var(--primary-purple)]' : 'group-hover:text-[var(--primary-purple)]'}`}>
+                              {status.label}
+                            </span>
+                            {isSelected && (
+                              <CheckOutlined className="ml-auto text-[var(--primary-purple)] font-bold" />
+                            )}
+                          </button>
+                        );
+                      })}
                     </div>
                   )}
                 </div>
 
-                <button className="w-12 h-12 border border-gray-300 rounded-xl flex items-center justify-center hover:bg-gray-50 transition-colors">
-                  <HeartOutlined className="text-lg text-gray-600" />
+                <button className="w-10 h-10 md:w-12 md:h-12 border border-gray-300 rounded-lg md:rounded-xl flex items-center justify-center hover:bg-gray-50 transition-colors">
+                  <HeartOutlined className="text-base md:text-lg text-gray-600" />
                 </button>
-                <button className="w-12 h-12 border border-gray-300 rounded-xl flex items-center justify-center hover:bg-gray-50 transition-colors">
-                  <ShareAltOutlined className="text-lg text-gray-600" />
+                <button className="w-10 h-10 md:w-12 md:h-12 border border-gray-300 rounded-lg md:rounded-xl flex items-center justify-center hover:bg-gray-50 transition-colors">
+                  <ShareAltOutlined className="text-base md:text-lg text-gray-600" />
                 </button>
               </div>
             </div>
           </div>
           <div className="lg:col-span-2">
             <div className="mb-6">
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">{book.title || 'Sem título'}</h1>
-              {book.volume && <p className="text-lg text-gray-600 mb-3">{book.volume}</p>}
-              <p className="text-gray-700 mb-4">por <span className="font-medium text-[var(--primary-purple)]">{book.author || 'Autor desconhecido'}</span></p>
+              <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">{book.title || 'Sem título'}</h1>
+              {book.volume && <p className="text-base md:text-lg text-gray-600 mb-3">{book.volume}</p>}
+              <p className="text-sm md:text-base text-gray-700 mb-4">por <span className="font-medium text-[var(--primary-purple)]">{book.author || 'Autor desconhecido'}</span></p>
 
               {/* Gêneros */}
               <div className="flex flex-wrap gap-2 mb-6">
@@ -263,13 +359,13 @@ export default function BookDetailsPage() {
                   book.genres.split(',').map((g, index) => (
                     <span 
                       key={index}
-                      className="px-3 py-1 bg-purple-100 text-[var(--primary-purple)] rounded-full text-sm font-medium"
+                      className="px-2.5 md:px-3 py-1 bg-purple-100 text-[var(--primary-purple)] rounded-full text-xs md:text-sm font-medium"
                     >
                       {g.trim()}
                     </span>
                   ))
                 ) : (
-                  <span className="px-3 py-1 bg-gray-100 text-gray-500 rounded-full text-sm">
+                  <span className="px-3 py-1 bg-gray-100 text-gray-500 rounded-full text-xs md:text-sm">
                     Sem categoria
                   </span>
                 )}
@@ -277,29 +373,29 @@ export default function BookDetailsPage() {
             </div>
 
             {/* Sinopse */}
-            <div className="mb-8">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">Sinopse</h2>
-              <p className="text-gray-700 leading-relaxed">
+            <div className="mb-6 md:mb-8">
+              <h2 className="text-lg md:text-xl font-semibold text-gray-900 mb-3 md:mb-4">Sinopse</h2>
+              <p className="text-sm md:text-base text-gray-700 leading-relaxed">
                 {book.synposee || book.synopsis || book.sinopse || 'Sinopse não disponível.'}
               </p>
             </div>
 
             {/* Detalhes do livro */}
-            <div className="bg-gray-50 rounded-xl p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Detalhes</h3>
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+            <div className="bg-gray-50 rounded-xl p-4 md:p-6">
+              <h3 className="text-base md:text-lg font-semibold text-gray-900 mb-3 md:mb-4">Detalhes</h3>
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
                 <div>
-                  <span className="text-gray-500 text-sm">Páginas</span>
-                  <p className="font-medium">{book.pages || 'N/A'}</p>
+                  <span className="text-gray-500 text-xs md:text-sm">Páginas</span>
+                  <p className="font-medium text-sm md:text-base">{book.pages || 'N/A'}</p>
                 </div>
                 <div>
-                  <span className="text-gray-500 text-sm">Ano de Lançamento</span>
-                  <p className="font-medium">{book.releaseYear || 'N/A'}</p>
+                  <span className="text-gray-500 text-xs md:text-sm">Ano de Lançamento</span>
+                  <p className="font-medium text-sm md:text-base">{book.releaseYear || 'N/A'}</p>
                 </div>
                 {book.status && (
                   <div>
-                    <span className="text-gray-500 text-sm">Status de Leitura</span>
-                    <p className="font-medium capitalize">{book.status}</p>
+                    <span className="text-gray-500 text-xs md:text-sm">Status de Leitura</span>
+                    <p className="font-medium text-sm md:text-base capitalize">{book.status}</p>
                   </div>
                 )}
               </div>
